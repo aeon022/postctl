@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -33,7 +34,7 @@ var installHookCmd = &cobra.Command{
 # postctl auto-import git hook
 # Automatisch generiert von postctl
 
-TARGET_DIR="%s"
+TARGET_DIR=%s
 
 if [ ! -d "$TARGET_DIR" ]; then
     exit 0
@@ -44,7 +45,12 @@ fi
 if command -v postctl >/dev/null 2>&1; then
     postctl import "$TARGET_DIR" > /dev/null 2>&1 &
 fi
-`, hookDirFlag)
+`, "'"+strings.ReplaceAll(hookDirFlag, "'", `'\''`)+"'")
+
+		if old, err := os.ReadFile(hookPath); err == nil && !strings.Contains(string(old), "postctl auto-import git hook") {
+			fmt.Printf("%s gibt es schon und stammt nicht von postctl, nicht überschrieben\n", hookPath)
+			os.Exit(1)
+		}
 
 		// hooks-Verzeichnis erstellen falls nicht vorhanden
 		if err := os.MkdirAll(filepath.Dir(hookPath), 0755); err != nil {

@@ -187,7 +187,7 @@ func StartCallbackServerTLS(expectedState string, timeout time.Duration) (string
 			errChan <- fmt.Errorf("oauth error from provider: %s", authErr)
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.WriteHeader(http.StatusBadRequest)
-			w.Write([]byte("<h1>Authentifizierung fehlgeschlagen</h1><p>Fehler: " + authErr + "</p>"))
+			w.Write([]byte("<h1>Authentifizierung fehlgeschlagen</h1><p>Fehler: " + html.EscapeString(authErr) + "</p>"))
 			return
 		}
 

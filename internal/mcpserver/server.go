@@ -10,6 +10,7 @@ import (
 
 	"github.com/aeon022/postctl/internal/config"
 	"github.com/aeon022/postctl/internal/models"
+	"github.com/aeon022/postctl/internal/redact"
 	"github.com/aeon022/postctl/internal/scheduler"
 	"github.com/aeon022/postctl/internal/store"
 	"github.com/mark3labs/mcp-go/mcp"
@@ -100,13 +101,13 @@ func handleListPosts(_ context.Context, req mcp.CallToolRequest) (*mcp.CallToolR
 
 	s, err := openStore()
 	if err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 	defer s.Close()
 
 	posts, err := s.ListPosts(context.Background(), platform, status, campaign)
 	if err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 	if limit > 0 && len(posts) > limit {
 		posts = posts[:limit]
@@ -152,7 +153,7 @@ func handleGetPost(_ context.Context, req mcp.CallToolRequest) (*mcp.CallToolRes
 	}
 	s, err := openStore()
 	if err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 	defer s.Close()
 
@@ -220,12 +221,12 @@ func handleCreatePost(_ context.Context, req mcp.CallToolRequest) (*mcp.CallTool
 
 	s, err := openStore()
 	if err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 	defer s.Close()
 
 	if err := s.SavePost(context.Background(), post); err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 	if post.Status == models.StatusScheduled {
 		scheduler.LogPost("scheduled", post)
@@ -245,7 +246,7 @@ func handlePublishPost(_ context.Context, req mcp.CallToolRequest) (*mcp.CallToo
 	}
 	s, err := openStore()
 	if err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 	defer s.Close()
 
@@ -256,7 +257,7 @@ func handlePublishPost(_ context.Context, req mcp.CallToolRequest) (*mcp.CallToo
 
 	platformID, err := scheduler.PublishPost(context.Background(), s, post, dryRun)
 	if err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 	return jsonResult(map[string]any{"ok": true, "platform_id": platformID, "platform": post.Platform})
 }
@@ -278,7 +279,7 @@ func handleSchedulePost(_ context.Context, req mcp.CallToolRequest) (*mcp.CallTo
 
 	s, err := openStore()
 	if err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 	defer s.Close()
 
@@ -290,7 +291,7 @@ func handleSchedulePost(_ context.Context, req mcp.CallToolRequest) (*mcp.CallTo
 	post.Status = models.StatusScheduled
 	post.UpdatedAt = time.Now()
 	if err := s.SavePost(context.Background(), post); err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 	scheduler.LogPost("scheduled", post)
 	return jsonResult(map[string]any{"ok": true, "id": id, "scheduled_at": t.Format(time.RFC3339)})
@@ -305,13 +306,13 @@ func handleGetCampaign(_ context.Context, req mcp.CallToolRequest) (*mcp.CallToo
 
 	s, err := openStore()
 	if err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 	defer s.Close()
 
 	posts, err := s.ListPosts(context.Background(), "", status, name)
 	if err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 	if len(posts) == 0 {
 		return mcp.NewToolResultText(fmt.Sprintf("No posts found in campaign %q", name)), nil
@@ -322,13 +323,13 @@ func handleGetCampaign(_ context.Context, req mcp.CallToolRequest) (*mcp.CallToo
 func handleListCampaigns(_ context.Context, _ mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	s, err := openStore()
 	if err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 	defer s.Close()
 
 	posts, err := s.ListPosts(context.Background(), "", "", "")
 	if err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 
 	type campStat struct {
@@ -365,7 +366,7 @@ func openStore() (*store.SQLiteStore, error) {
 func jsonResult(v any) (*mcp.CallToolResult, error) {
 	b, err := json.MarshalIndent(v, "", "  ")
 	if err != nil {
-		return mcp.NewToolResultError(err.Error()), nil
+		return mcp.NewToolResultError(redact.Secrets(err.Error())), nil
 	}
 	return mcp.NewToolResultText(string(b)), nil
 }
