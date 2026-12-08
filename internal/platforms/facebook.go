@@ -313,6 +313,17 @@ func (f *FacebookPlatform) Post(ctx context.Context, post *models.Post) (string,
 		}
 	}
 
+	// Videos haben einen eigenen Endpunkt und stehen immer allein in einem Beitrag.
+	for _, img := range images {
+		if !isVideo(img) {
+			continue
+		}
+		if len(images) > 1 {
+			return "", fmt.Errorf("facebook: a video must be the only attachment of a post (got %d)", len(images))
+		}
+		return f.uploadVideo(ctx, token, img, postBody)
+	}
+
 	// Ein Bild: Foto-Post mit Bildunterschrift.
 	if len(images) == 1 {
 		id, postID, err := f.uploadPhoto(ctx, token, images[0], postBody, post.AltAt(0), true)
@@ -619,4 +630,68 @@ func (f *FacebookPlatform) uploadPhoto(ctx context.Context, token, src, caption,
 		return "", "", err
 	}
 	return r.ID, r.PostID, nil
+}
+
+// uploadVideo publishes one video on the page: a local file is streamed as multipart, an https://
+// URL is handed to Facebook to fetch.
+func (f *FacebookPlatform) uploadVideo(ctx context.Context, token, src, description string) (string, error) {
+	fields := url.Values{"access_token": {token}, "description": {description}}
+	var body io.Reader
+	var ctype string
+	if strings.HasPrefix(src, "https://") {
+		fields.Set("file_url", src)
+		body, ctype = strings.NewReader(fields.Encode()), "application/x-www-form-urlencoded"
+	} else {
+		file, err := os.Open(src)
+		if err != nil {
+			return "", fmt.Errorf("open video file: %w", err)
+		}
+		defer file.Close()
+		pr, pw := io.Pipe()
+		w := multipart.NewWriter(pw)
+		go func() {
+			var err error
+			for k := range fields {
+				if err == nil {
+					err = w.WriteField(k, fields.Get(k))
+				}
+			}
+			var part io.Writer
+			if err == nil {
+				part, err = w.CreateFormFile("source", filepath.Base(src))
+			}
+			if err == nil {
+				_, err = io.Copy(part, file)
+			}
+			if err == nil {
+				err = w.Close()
+			}
+			pw.CloseWithError(err)
+		}()
+		defer pr.Close()
+		body, ctype = pr, w.FormDataContentType()
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf(f.baseURL+"/%s/videos", f.pageID), body)
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("Content-Type", ctype)
+	slow := *f.client
+	slow.Timeout = 10 * time.Minute // uploads take longer than the 20 s of the other calls
+	resp, err := slow.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
+		return "", fmt.Errorf("facebook video post failed (status %d): %s", resp.StatusCode, b)
+	}
+	var r struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(b, &r); err != nil || r.ID == "" {
+		return "", fmt.Errorf("facebook video post: no id in answer: %s", b)
+	}
+	return r.ID, nil
 }
