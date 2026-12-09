@@ -8,6 +8,8 @@ github.com/MakeNowJust/heredoc v1.0.0 h1:cXCdzVdstXyiTqTvfqk9SDHpKNjxuom+DOlyEeQ
 github.com/MakeNowJust/heredoc v1.0.0/go.mod h1:mG5amYoWBHf8vpLOuehzbGGw0EHxpZZ6lCpQ4fNJ8LE=
 github.com/aeon022/missionctl-core v0.0.0-20261208162618-468938664789 h1:Fr1h5oPhp1ZKBjA1Y9OP+qHFlrFIpUMRLjTdt258Y9Y=
 github.com/aeon022/missionctl-core v0.0.0-20261208162618-468938664789/go.mod h1:Tn3TImYNNIKxpSy60QIY0aoODs9CyuqkdAHHRV5a/SY=
+github.com/aeon022/missionctl-core v0.0.0-20261209125555-91abb8f9ee79 h1:c5OyACszZPPHkAKeLUJSo3xo8y3/gcM1Y2XI4ZA61JE=
+github.com/aeon022/missionctl-core v0.0.0-20261209125555-91abb8f9ee79/go.mod h1:Tn3TImYNNIKxpSy60QIY0aoODs9CyuqkdAHHRV5a/SY=
 github.com/atotto/clipboard v0.1.4 h1:EH0zSVneZPSuFR11BlR9YppQTVDbh5+16AmcJi4g1z4=
 github.com/atotto/clipboard v0.1.4/go.mod h1:ZY9tmq7sm5xIbd9bOK4onWV4S6X0u6GY7Vn0Yu86PYI=
 github.com/aymanbagabas/go-osc52/v2 v2.0.1 h1:HwpRHbFMcZLEVr42D4p7XBqjyuxQH5SMiErDT4WkJ2k=

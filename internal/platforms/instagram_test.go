@@ -2,7 +2,9 @@ package platforms
 
 import (
 	"context"
+	"errors"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -208,5 +210,24 @@ func TestInstagramVideoStoryAndReel(t *testing.T) {
 	}
 	if _, err := p.Post(ctx, &models.Post{Body: "c", Images: []string{"https://x/1.png", "https://x/v.mp4"}}); err == nil {
 		t.Error("a video inside a carousel must be rejected")
+	}
+}
+
+// A failure before media_publish (container) is safe to retry; one at media_publish is not (may be live).
+func TestInstagramFailureBeforePublishIsNotPublished(t *testing.T) {
+	post := &models.Post{Images: []string{"https://x/a.png"}, Body: "hi"}
+	for path, want := range map[string]bool{"/media": true, "/media_publish": false} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if strings.HasSuffix(r.URL.Path, path) {
+				w.WriteHeader(500)
+				return
+			}
+			w.Write([]byte(`{"id":"1","status_code":"FINISHED"}`))
+		}))
+		_, err := newIG(srv.URL).Post(context.Background(), post)
+		srv.Close()
+		if err == nil || errors.Is(err, ErrNotPublished) != want {
+			t.Fatalf("%s: err=%v, ErrNotPublished want %v", path, err, want)
+		}
 	}
 }

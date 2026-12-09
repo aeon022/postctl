@@ -363,7 +363,7 @@ func (t *ThreadsPlatform) createAndPublishContainer(ctx context.Context, userID,
 
 	resp, err := t.client.Do(req)
 	if err != nil {
-		return "", fmt.Errorf("create threads container request failed: %w", err)
+		return "", fmt.Errorf("%w: create threads container request failed: %w", ErrNotPublished, err)
 	}
 	defer resp.Body.Close()
 
@@ -375,14 +375,14 @@ func (t *ThreadsPlatform) createAndPublishContainer(ctx context.Context, userID,
 			return "", err
 		}
 		if resp, err = t.client.Do(req); err != nil {
-			return "", fmt.Errorf("create threads container request failed: %w", err)
+			return "", fmt.Errorf("%w: create threads container request failed: %w", ErrNotPublished, err)
 		}
 		defer resp.Body.Close()
 	}
 
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)
-		return "", fmt.Errorf("failed to create threads container (status %d): %s", resp.StatusCode, string(body))
+		return "", fmt.Errorf("%w: failed to create threads container (status %d): %s", ErrNotPublished, resp.StatusCode, string(body))
 	}
 
 	var createResp struct {
@@ -599,6 +599,9 @@ func (t *ThreadsPlatform) Post(ctx context.Context, post *models.Post) (string, 
 
 		postID, err := t.createAndPublishContainer(ctx, userID, token, content, imgPath, alts[i], lastPostID)
 		if err != nil {
+			if i > 0 { // earlier items are already live: a retry of the whole post would double-post
+				return "", fmt.Errorf("failed to post thread item %d: %v", i+1, err)
+			}
 			return "", fmt.Errorf("failed to post thread item %d: %w", i+1, err)
 		}
 

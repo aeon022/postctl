@@ -1132,8 +1132,13 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.height = msg.Height
 		return m, nil
 
+	case tea.BackgroundColorMsg:
+		theme.SetDark(msg.IsDark()) // terminal switched light/dark while we were running
+		return m, nil
+
 	case tickMsg:
 		cmds := []tea.Cmd{
+			tea.RequestBackgroundColor,
 			tea.Tick(10*time.Second, func(t time.Time) tea.Msg {
 				return tickMsg{}
 			}),

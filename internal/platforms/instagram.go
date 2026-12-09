@@ -208,14 +208,14 @@ func (i *InstagramPlatform) Post(ctx context.Context, post *models.Post) (string
 		for n, img := range post.Images {
 			id, cerr := i.container(ctx, url.Values{"image_url": {img}, "is_carousel_item": {"true"}}, i.optionalFor(post, n, false))
 			if cerr != nil {
-				return "", cerr
+				return "", fmt.Errorf("%w: %w", ErrNotPublished, cerr)
 			}
 			kids = append(kids, id)
 		}
 		creation, err = i.container(ctx, url.Values{"media_type": {"CAROUSEL"}, "children": {strings.Join(kids, ",")}, "caption": {caption}}, i.optionalFor(post, -1, true))
 	}
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("%w: %w", ErrNotPublished, err) // nothing is live before media_publish
 	}
 
 	b, err := i.graph(ctx, http.MethodPost, "/"+i.accountID+"/media_publish", url.Values{"creation_id": {creation}})
