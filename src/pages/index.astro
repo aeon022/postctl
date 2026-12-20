@@ -2754,6 +2754,12 @@ $ postctl --profile work list --status scheduled
 	.mock-pre { margin: 0; padding: .9rem 1rem 1.1rem; overflow-x: auto; background: #11111b; color: #cdd6f4; font-family: 'JB Mock', var(--font-mono); font-size: clamp(5px, 1.3cqw, 12px); line-height: 1.32; white-space: pre; }
 	.mock-pre-hero { overflow: hidden; font-size: clamp(3.4px, 1.3cqw, 12px); }
 	.mock-window.hero-terminal { max-width: 100%; }
+	/* Phones / folded Duo: readable size, scrolls sideways instead of shrinking to dust with an empty frame below */
+	@media (max-width: 640px) {
+		.hero-terminal { min-height: 0; }
+		.mock-pre-hero { overflow-x: auto; font-size: 8.5px; }
+		.hero-terminal .mock-scan, .hero-terminal .mock-toast { display: none; }
+	}
 	.channels-section, .tour-section, .profiles-section, .markdown-section, .safety-section { padding: 6rem 0; }
 	.matrix-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-secondary); }
 	.matrix { width: 100%; border-collapse: collapse; font-size: .92rem; }
