@@ -437,7 +437,7 @@ The core of postctl is free and open-source (MIT) — unlimited posts and drafts
 postctl license activate <key>
 ```
 
-**🎉 Launch special:** use code `postctl2026` on the yearly plan for 37% off the first year — through December 31, 2026.
+**🎉 Launch special:** use code `postctl2026` on the yearly plan for 37% off the first year — through June 30, 2027.
 
 **How the subscription works:** postctl re-checks the license with Polar about once a day (a previously valid license keeps working offline for up to 21 days). If a subscription ends, nothing is deleted: the free core keeps working with your first two connected networks, and posts for further networks stay scheduled until Pro is active again. Licenses bought as "Lifetime" before 2026-10-18 stay valid.
 

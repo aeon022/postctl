@@ -406,7 +406,7 @@ Der Kern von postctl ist kostenlos und Open Source (MIT) — unbegrenzte Beiträ
 postctl license activate <key>
 ```
 
-**🎉 Launch-Special:** mit Code `postctl2026` gibt's 37 % Rabatt auf das erste Jahr beim Jahresabo — gültig bis 31. Dezember 2026.
+**🎉 Launch-Special:** mit Code `postctl2026` gibt's 37 % Rabatt auf das erste Jahr beim Jahresabo — gültig bis 30. Juni 2027.
 
 **So funktioniert das Abo:** postctl prüft die Lizenz etwa einmal täglich bei Polar (eine zuvor gültige Lizenz funktioniert offline bis zu 21 Tage weiter). Endet ein Abo, wird nichts gelöscht: Der kostenlose Kern arbeitet mit deinen ersten zwei verbundenen Netzwerken weiter, und Posts für weitere Netzwerke bleiben geplant, bis Pro wieder aktiv ist. Als „Lifetime“ vor dem 18.10.2026 gekaufte Lizenzen bleiben gültig.
 
