@@ -37,10 +37,10 @@ var translationsMap = map[string]map[string]string{
 	"logs_daemon_empty":   {"de": "Noch kein Dienst-Log. Der Scheduler schreibt hierhin, sobald er läuft (Settings → Scheduler).", "en": "No service log yet. The scheduler writes here once it runs (Settings → Scheduler)."},
 	"hint_source":         {"de": "Quelle", "en": "source"},
 	"panel_notes":         {"de": "Hinweise", "en": "Notes"},
-	"help_search":         {"de": "Posts durchsuchen (Posts-Tab)", "en": "search posts (Posts tab)"},
+	"help_search":         {"de": "Posts suchen", "en": "search posts"},
 	"help_palette":        {"de": "Befehlspalette", "en": "command palette"},
 	"help_profile":        {"de": "Profil wechseln", "en": "switch profile"},
-	"help_multi":          {"de": "Editor: mehrere Plattformen wählen", "en": "editor: select several platforms"},
+	"help_multi":          {"de": "Editor: mehr Plattformen", "en": "editor: more platforms"},
 	"search_title":        {"de": "Suche", "en": "Search"},
 	"search_placeholder":  {"de": "Titel, Text, Plattform, Kampagne…", "en": "title, text, platform, campaign…"},
 	"search_hits":         {"de": "Treffer", "en": "hits"},
@@ -574,81 +574,84 @@ var translationsMap = map[string]map[string]string{
 	},
 
 	// Help / Keyboard Guide View
+	"help_sec_move":  {"de": "BEWEGEN", "en": "NAVIGATE"},
+	"help_sec_posts": {"de": "POSTS  ", "en": "POSTS  "},
+	"help_sec_app":   {"de": "APP", "en": "APP"},
 	"help_title": {
 		"de": "TASTATURBEFEHLE (HILFE)",
 		"en": "KEYBOARD HELP",
 	},
 	"help_tab": {
-		"de": "Nächster Tab",
-		"en": "Next Tab",
+		"de": "Nächster / voriger Tab",
+		"en": "next / previous tab",
 	},
 	"help_shifttab": {
 		"de": "Vorheriger Tab",
 		"en": "Previous Tab",
 	},
 	"help_up": {
-		"de": "Nach oben navigieren",
-		"en": "Move Up",
+		"de": "hoch / runter",
+		"en": "move up / down",
 	},
 	"help_down": {
 		"de": "Nach unten navigieren",
 		"en": "Move Down",
 	},
 	"help_enter": {
-		"de": "Auswählen / Detailvorschau / Dashboard-Filter",
-		"en": "Select / Open Preview / Filter by campaign",
+		"de": "öffnen, Kampagne filtern",
+		"en": "open, filter campaign",
 	},
 	"help_new_post": {
-		"de": "Neuen Beitragsentwurf erstellen",
-		"en": "Create a new post draft",
+		"de": "neuer Entwurf",
+		"en": "new draft",
 	},
 	"help_edit_post": {
-		"de": "Ausgewählten Entwurf bearbeiten",
-		"en": "Edit selected post draft",
+		"de": "bearbeiten",
+		"en": "edit",
 	},
 	"help_import": {
-		"de": "Beiträge aus Ordner importieren (Pausiert TUI)",
-		"en": "Import posts from files/folders (pauses TUI)",
+		"de": "Dateien importieren",
+		"en": "import files",
 	},
 	"help_delete": {
-		"de": "Ausgewählten Beitrag löschen",
-		"en": "Delete selected post",
+		"de": "löschen",
+		"en": "delete",
 	},
 	"help_repurpose": {
-		"de": "Inhalt via KI für andere Plattformen umschreiben",
-		"en": "Repurpose selected post via AI to other platforms",
+		"de": "Repurpose mit KI",
+		"en": "repurpose with AI",
 	},
 	"help_esc": {
-		"de": "Vorschau schließen / Filter zurücksetzen",
-		"en": "Close Preview / Clear filter",
+		"de": "schließen, Filter löschen",
+		"en": "close, clear filter",
 	},
 	"help_filter": {
-		"de": "Kampagnen-Filter umschalten",
-		"en": "Toggle campaign filter",
+		"de": "Kampagnenfilter",
+		"en": "campaign filter",
 	},
 	"help_readme": {
-		"de": "Handbuch (README.md Browser) öffnen",
-		"en": "Open complete README documentation with TOC",
+		"de": "Anleitung",
+		"en": "full manual",
 	},
 	"help_toggle": {
-		"de": "Schnellhilfe ein-/ausblenden",
-		"en": "Toggle Quick Help",
+		"de": "diese Hilfe",
+		"en": "this help",
 	},
 	"help_quit": {
-		"de": "Anwendung beenden",
-		"en": "Quit application",
+		"de": "beenden",
+		"en": "quit",
 	},
 	"help_export": {
 		"de": "History exportieren (x)",
 		"en": "Export history as JSON (x)",
 	},
 	"help_schedule": {
-		"de": "Beitrag in Warteschlange einplanen",
-		"en": "Schedule post (add to queue)",
+		"de": "einplanen",
+		"en": "schedule",
 	},
 	"help_post": {
-		"de": "Beitrag sofort veröffentlichen (p)",
-		"en": "Publish post immediately (p)",
+		"de": "sofort veröffentlichen",
+		"en": "publish now",
 	},
 
 	// Editor helper comments

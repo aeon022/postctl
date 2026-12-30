@@ -224,19 +224,52 @@ func (m Model) indentLines(s string) string {
 	return strings.Join(lines, "\n")
 }
 
+// helpSections is the "?" overlay: what each key does, by task.
+var helpSections = []struct {
+	title string
+	rows  [][2]string // key, translation key
+}{
+	{"help_sec_move", [][2]string{{"tab / shift+tab", "help_tab"}, {"↑↓ / j k", "help_up"}, {"enter", "help_enter"}, {"esc", "help_esc"}, {"/", "help_search"}, {"f", "help_filter"}}},
+	{"help_sec_app", [][2]string{{":", "help_palette"}, {"P", "help_profile"}, {"f1 / R", "help_readme"}, {"?", "help_toggle"}, {"q / ctrl+c", "help_quit"}}},
+	{"help_sec_posts", [][2]string{{"n", "help_new_post"}, {"e", "help_edit_post"}, {"s", "help_schedule"}, {"p", "help_post"}, {"r", "help_repurpose"}, {"i", "help_import"}, {"d", "help_delete"}, {"space", "help_multi"}}},
+}
+
+const helpKeyWidth, helpColumnWidth = 17, 44
+
+func helpColumn(sections ...int) []string {
+	key := lipgloss.NewStyle().Bold(true).Foreground(ColorPrimary)
+	head := lipgloss.NewStyle().Bold(true).Foreground(ColorSecondary)
+	var lines []string
+	for _, i := range sections {
+		if len(lines) > 0 {
+			lines = append(lines, "")
+		}
+		lines = append(lines, " "+head.Render(Tr(helpSections[i].title)))
+		for _, r := range helpSections[i].rows {
+			lines = append(lines, "  "+key.Render(r[0])+strings.Repeat(" ", helpKeyWidth-ansi.StringWidth(r[0]))+dimStyle.Render(Tr(r[1])))
+		}
+	}
+	return lines
+}
+
+// helpBody shows two columns when the panel is wide enough, else one.
 func (m Model) helpBody(w, h int) string {
-	rows := []struct{ k, t string }{
-		{"tab / shift+tab", "help_tab"}, {"↑/k  ↓/j", "help_up"}, {"enter", "help_enter"}, {"n", "help_new_post"},
-		{"e", "help_edit_post"}, {"s", "help_schedule"}, {"p", "help_post"}, {"i", "help_import"}, {"d", "help_delete"},
-		{"r", "help_repurpose"}, {"f", "help_filter"}, {"esc", "help_esc"}, {"f1 / R", "help_readme"},
-		{"/", "help_search"}, {":", "help_palette"}, {"P", "help_profile"}, {"space", "help_multi"},
-		{"?", "help_toggle"}, {"q / ctrl+c", "help_quit"},
+	lines := helpColumn(0, 2, 1)
+	if w >= 2*helpColumnWidth+4 {
+		left, right := helpColumn(0, 1), helpColumn(2)
+		lines = make([]string, max(len(left), len(right)))
+		for i := range lines {
+			l := ""
+			if i < len(left) {
+				l = ansi.Truncate(left[i], helpColumnWidth, "…")
+			}
+			if i < len(right) {
+				l += strings.Repeat(" ", helpColumnWidth-ansi.StringWidth(l)) + right[i]
+			}
+			lines[i] = l
+		}
 	}
-	var b strings.Builder
-	for _, r := range rows {
-		b.WriteString(ui.KeyCap(r.k) + " " + dimStyle.Render(Tr(r.t)) + "\n")
-	}
-	return ui.Panel(w, min(len(rows)+2, h), Tr("help_title"), strings.TrimRight(b.String(), "\n"), true)
+	return ui.Panel(w, min(len(lines)+2, h), Tr("help_title"), strings.Join(lines, "\n"), true)
 }
 
 func (m Model) tabBody(w, h int) string {
@@ -252,7 +285,7 @@ func (m Model) tabBody(w, h int) string {
 	case m.ask != nil:
 		return popup(m.pageBody(w, h), m.askBody(w, h), w, h)
 	case m.showHelp:
-		return popup(m.pageBody(w, h), m.helpBody(min(w, 64), h), w, h)
+		return popup(m.pageBody(w, h), m.helpBody(min(w, 96), h), w, h)
 	}
 	return m.pageBody(w, h)
 }

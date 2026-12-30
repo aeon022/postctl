@@ -277,7 +277,7 @@ func TestHelpIsAPanelWithCloseHint(t *testing.T) {
 	m := layoutModel(t, 100, 30)
 	mm, _ := tuitest.Keys(m, "?")
 	text := tuitest.Text(mm)
-	if !strings.Contains(text, "KEYBOARD HELP") || !strings.Contains(text, "Repurpose") {
+	if !strings.Contains(text, "KEYBOARD HELP") || !strings.Contains(text, "repurpose") {
 		t.Errorf("help panel:\n%s", text)
 	}
 	if foot := ansi.Strip(mm.(Model).footerLine()); !strings.Contains(foot, "? close") {
@@ -306,5 +306,30 @@ func TestMouseWheelMovesTheListCursorAndScrollsTheDetail(t *testing.T) {
 	sc, _ := m.Update(tea.MouseWheelMsg{Button: tea.MouseWheelDown})
 	if sc.(Model).detailScrollOffset != 1 {
 		t.Errorf("wheel scrolls the detail, offset %d", sc.(Model).detailScrollOffset)
+	}
+}
+
+func TestHelpGroupsKeysAndUsesTwoColumnsWhenWide(t *testing.T) {
+	for _, c := range []struct {
+		w, h   int
+		twoCol bool
+	}{{120, 40, true}, {70, 40, false}} {
+		mm, _ := tuitest.Keys(layoutModel(t, c.w, c.h), "?")
+		text := tuitest.Text(mm)
+		side := false
+		for _, l := range strings.Split(text, "\n") {
+			side = side || strings.Contains(l, "NAVIGATE") && strings.Contains(l, "POSTS  ")
+			if n := ansi.StringWidth(l); n > c.w {
+				t.Errorf("%d cols: line is %d wide: %q", c.w, n, l)
+			}
+		}
+		for _, want := range []string{"NAVIGATE", "APP", "next / previous tab", "publish now", "switch profile", "quit"} {
+			if !strings.Contains(text, want) {
+				t.Errorf("%d cols: help lacks %q:\n%s", c.w, want, text)
+			}
+		}
+		if side != c.twoCol {
+			t.Errorf("%d cols: two columns = %v, want %v", c.w, side, c.twoCol)
+		}
 	}
 }
