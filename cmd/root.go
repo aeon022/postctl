@@ -23,7 +23,7 @@ var ProfileFlag string
 var rootCmd = &cobra.Command{
 	Use:   "postctl",
 	Short: "Social media posting from the terminal",
-	Long:  "postctl manages social media posts from Markdown files.\nTwitter/X, LinkedIn, and Threads — from one CLI.",
+	Long:  "postctl — social media from your terminal.\nMarkdown in, scheduled posts out: X, Bluesky, Threads, LinkedIn, Facebook, Instagram, Mastodon and more.",
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 		profile := ProfileFlag
 		if profile == "" {
@@ -49,6 +49,7 @@ var rootCmd = &cobra.Command{
 
 // Execute — wird von main() aufgerufen
 func Execute() {
+	applyHelp()
 	if err := rootCmd.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -59,7 +60,7 @@ func init() {
 	// Globale Flags registrieren
 	rootCmd.PersistentFlags().StringVar(&FormatFlag, "format", "human", "Output format (human|json)")
 	rootCmd.PersistentFlags().BoolVar(&DryRunFlag, "dry-run", false, "Simulate execution without side effects")
-	rootCmd.PersistentFlags().StringVar(&ProfileFlag, "profile", "", "Use a named profile — separate config, credentials, and data, e.g. work, private (env: POSTCTL_PROFILE)")
+	rootCmd.PersistentFlags().StringVar(&ProfileFlag, "profile", "", "Separate config, accounts and data, e.g. work (env: POSTCTL_PROFILE)")
 
 	rootCmd.Version = Version // enables `postctl --version` ("postctl version X"), like the other suite tools
 

@@ -22,7 +22,7 @@ var (
 // generateCmd represents the generate command
 var generateCmd = &cobra.Command{
 	Use:   "generate <url>",
-	Short: "AI-generierte Posts aus URL/Artikel",
+	Short: "Generate posts from a URL or article with AI",
 	Long:  `Scrapes the content of the given URL and uses the configured AI model to generate social media posts for Twitter, LinkedIn, and Threads.`,
 	Args:  cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
